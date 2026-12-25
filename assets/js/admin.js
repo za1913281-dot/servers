@@ -11,7 +11,7 @@
   var STATUSES = ['new', 'contacted', 'paid', 'provisioning', 'active', 'cancelled'];
   var STATUS_LABEL = { new: 'Received', contacted: 'Contacted', paid: 'Paid', provisioning: 'Provisioning', active: 'Active', cancelled: 'Cancelled' };
 
-  var state = { hash: null, settings: null, plans: [], orders: [], draftPlans: [] };
+  var state = { hash: null, settings: null, plans: [], orders: [], messages: [], draftPlans: [] };
 
   /* ---------- helpers ---------- */
 
@@ -107,6 +107,7 @@
       state.draftPlans = state.plans.slice();
       showPanel();
       renderAll();
+      loadMessages();
     });
   }
 
@@ -114,6 +115,7 @@
 
   function renderAll() {
     renderOrders();
+    renderMessages();
     renderPlans();
     fillContent();
     fillAppearance();
@@ -163,6 +165,36 @@
               }).join('') +
             '</select>' +
           '</div>' +
+        '</div>';
+    }).join('');
+  }
+
+  function loadMessages() {
+    return NS.rpc('admin_customer_messages', { p_hash: state.hash }).then(function (res) {
+      state.messages = Array.isArray(res) ? res : ((res && res.messages) || []);
+      renderMessages();
+    }).catch(function (err) {
+      var host = $('#messages-list');
+      if (host) host.innerHTML = '<p class="small faint">Could not load messages' + (err && err.message ? ': ' + esc(err.message) : '') + '.</p>';
+    });
+  }
+
+  function renderMessages() {
+    var host = $('#messages-list');
+    if (!host) return;
+    if (!state.messages.length) {
+      host.innerHTML = '<p class="small faint">No messages yet.</p>';
+      return;
+    }
+    host.innerHTML = state.messages.map(function (m) {
+      return '' +
+        '<div class="order-row" data-message-id="' + esc(m.id) + '">' +
+          '<div class="line1">' +
+            '<span>' + esc(m.name) + '</span>' +
+            '<a href="mailto:' + esc(m.email) + '">' + esc(m.email) + '</a>' +
+            '<span class="faint">' + esc(fmtDate(m.created_at)) + '</span>' +
+          '</div>' +
+          '<div class="meta"><span>' + esc(m.message) + '</span></div>' +
         '</div>';
     }).join('');
   }
@@ -388,6 +420,7 @@
 
     $('#order-filter').addEventListener('change', renderOrders);
     $('#refresh-btn').addEventListener('click', function () { load().then(function () { toast('Refreshed'); }); });
+    $('#messages-refresh-btn').addEventListener('click', function () { loadMessages().then(function () { toast('Refreshed'); }); });
 
     $('#orders-list').addEventListener('change', function (e) {
       var sel = e.target.closest('[data-status-for]');
