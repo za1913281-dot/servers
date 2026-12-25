@@ -20,7 +20,7 @@
         <div>
           <h1 id="plan-name" style="font-size:clamp(30px,4.4vw,46px)">Loading…</h1>
           <p class="lede mt-8" id="plan-tagline"></p>
-          <div class="mt-24" id="plan-features"></div>
+          <div class="hero-actions mt-24" id="plan-features"></div>
         </div>
         <div>
           <div class="summary">
@@ -44,7 +44,7 @@
       </div>
       <div class="split">
         <div class="panel">
-          <dl class="kv" id="plan-specs"></dl>
+          <div class="specs" id="plan-specs"></div>
         </div>
         <div>
           <div class="panel">
@@ -82,8 +82,9 @@
 
     document.getElementById('plan-name').textContent = plan.name;
     document.getElementById('plan-tagline').textContent = plan.tagline || '';
-    document.getElementById('plan-features').innerHTML =
-      '<dl class="kv">' + NS.specRows(plan) + '</dl>';
+    document.getElementById('plan-features').innerHTML = (plan.features || []).map(function (f) {
+      return '<span class="badge">' + NS.esc(f) + '</span>';
+    }).join('');
 
     document.getElementById('sum-plan').textContent = plan.name;
     document.getElementById('sum-location').textContent = plan.location || '—';
@@ -91,10 +92,7 @@
     document.getElementById('plan-cta').href = 'checkout.html?plan=' + encodeURIComponent(plan.slug);
     document.getElementById('plan-cta').textContent = 'Order ' + plan.name;
 
-    var extra = (plan.features || []).map(function (f) {
-      return '<div class="spec"><dt>' + NS.esc(f) + '</dt><dd>Included</dd></div>';
-    }).join('');
-    document.getElementById('plan-specs').innerHTML = NS.specRows(plan) + extra;
+    document.getElementById('plan-specs').innerHTML = NS.specRows(plan);
   }).catch(function () {});
 })();
 </script>
