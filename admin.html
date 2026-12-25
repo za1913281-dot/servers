@@ -41,6 +41,7 @@
 
   <div class="tabs">
     <button class="tab active" data-tab="orders" type="button">Orders</button>
+    <button class="tab" data-tab="messages" type="button">Messages</button>
     <button class="tab" data-tab="plans" type="button">Plans &amp; prices</button>
     <button class="tab" data-tab="content" type="button">Site content</button>
     <button class="tab" data-tab="appearance" type="button">Appearance</button>
@@ -66,6 +67,19 @@
         </div>
       </div>
       <div id="orders-list"><p class="small faint">Loading…</p></div>
+    </div>
+  </section>
+
+  <!-- messages -->
+  <section class="pane hide" id="pane-messages">
+    <div class="card">
+      <div class="card-head">
+        <h3>Messages</h3>
+        <div class="row-between" style="gap:8px">
+          <button class="btn btn-ghost" id="messages-refresh-btn" type="button">Refresh</button>
+        </div>
+      </div>
+      <div id="messages-list"><p class="small faint">Loading…</p></div>
     </div>
   </section>
 
