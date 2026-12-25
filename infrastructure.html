@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08090c">
+<title>Infrastructure — Nullstack</title>
+<meta name="description" content="How the platform is built: network, hardware, provisioning and support.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+<header id="site-header"></header>
+
+<main>
+  <section class="hero" style="padding:64px 0 40px">
+    <div class="wrap">
+      <p class="eyebrow">INFRASTRUCTURE</p>
+      <h1 style="margin-top:16px;max-width:22ch">How the platform is put together</h1>
+      <p class="lede mt-16" id="infra-intro" data-page-error></p>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="features" id="infra-grid"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="section-head">
+        <div><p class="eyebrow">LOCATIONS</p><h2>Where nodes are available</h2></div>
+        <p class="dim">Each plan lists its default location. Other locations are quoted on request.</p>
+      </div>
+      <div class="panel">
+        <dl class="kv" id="infra-locations"></dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="panel row-between" style="padding:28px">
+        <div>
+          <h3>Questions about the setup?</h3>
+          <p class="mt-8">Ask about hardware, network or a migration before you order.</p>
+        </div>
+        <a class="btn btn-primary" href="contact.html">Contact us</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="site-footer"></footer>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+(function () {
+  NS.boot({ activePage: 'infrastructure', title: 'Infrastructure' }).then(function (data) {
+    var s = data.settings;
+    var info = s.infrastructure || {};
+    document.getElementById('infra-intro').textContent = info.intro || '';
+
+    var blocks = [
+      ['Network', info.network],
+      ['Hardware', info.hardware],
+      ['Provisioning', info.provisioning],
+      ['Support', info.support]
+    ].filter(function (b) { return b[1]; });
+
+    document.getElementById('infra-grid').innerHTML = blocks.map(function (b, i) {
+      return '<div class="feature"><div class="idx">' + String(i + 1).padStart(2, '0') + '</div>' +
+        '<h3>' + NS.esc(b[0]) + '</h3><p>' + NS.esc(b[1]) + '</p></div>';
+    }).join('');
+
+    var byLocation = {};
+    data.plans.forEach(function (p) {
+      if (!p.location) return;
+      (byLocation[p.location] = byLocation[p.location] || []).push(p.name);
+    });
+    document.getElementById('infra-locations').innerHTML = Object.keys(byLocation).map(function (loc) {
+      return '<dt>' + NS.esc(loc) + '</dt><dd>' + NS.esc(byLocation[loc].join(' · ')) + '</dd>';
+    }).join('');
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>

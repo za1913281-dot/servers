@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08090c">
+<title>Plan — Nullstack</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+<header id="site-header"></header>
+
+<main>
+  <section class="hero" style="padding:48px 0 32px">
+    <div class="wrap">
+      <p class="eyebrow"><a href="index.html#plans" class="dim">← All plans</a></p>
+      <div class="split" style="margin-top:18px" id="plan-root" data-page-error>
+        <div>
+          <h1 id="plan-name" style="font-size:clamp(30px,4.4vw,46px)">Loading…</h1>
+          <p class="lede mt-8" id="plan-tagline"></p>
+          <div class="mt-24" id="plan-features"></div>
+        </div>
+        <div>
+          <div class="summary">
+            <div class="row"><span class="dim">Plan</span><span id="sum-plan">—</span></div>
+            <div class="row"><span class="dim">Billing</span><span id="sum-billing">Monthly</span></div>
+            <div class="row"><span class="dim">Location</span><span id="sum-location">—</span></div>
+            <div class="total"><span class="dim">Price</span><span class="amt" id="sum-price">—</span></div>
+            <a class="btn btn-primary btn-block mt-16" id="plan-cta" href="checkout.html">Continue to checkout</a>
+            <p class="small faint mt-16">Quarterly and annual terms are available at checkout.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="section-head">
+        <div><p class="eyebrow">SPECIFICATION</p><h2>What this node includes</h2></div>
+        <p class="dim">Every value below is the configuration of this plan. Custom configurations are quoted on request.</p>
+      </div>
+      <div class="split">
+        <div class="panel">
+          <dl class="kv" id="plan-specs"></dl>
+        </div>
+        <div>
+          <div class="panel">
+            <h3>Operating system</h3>
+            <p>Ubuntu, Debian or AlmaLinux images, plus your own ISO through the console. SSH keys are installed at build time.</p>
+          </div>
+          <div class="panel">
+            <h3>Access</h3>
+            <p>Root credentials, a serial console and a rescue mode are available from the dashboard from the first boot.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="site-footer"></footer>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+(function () {
+  var slug = new URLSearchParams(location.search).get('id') || '';
+  NS.boot({ activePage: 'plans', title: 'Plan' }).then(function (data) {
+    var plan = data.plans.filter(function (p) { return p.slug === slug; })[0];
+    var root = document.getElementById('plan-root');
+    if (!plan) {
+      root.innerHTML = '<div><h1 style="font-size:34px">Plan not found</h1>' +
+        '<p class="lede mt-16">That configuration is no longer listed.</p>' +
+        '<a class="btn btn-ghost mt-24" href="index.html#plans">Back to all plans</a></div>';
+      document.title = 'Plan not found — ' + (data.settings.brand || 'Nullstack');
+      return;
+    }
+    document.title = plan.name + ' — ' + (data.settings.brand || 'Nullstack');
+
+    document.getElementById('plan-name').textContent = plan.name;
+    document.getElementById('plan-tagline').textContent = plan.tagline || '';
+    document.getElementById('plan-features').innerHTML =
+      '<dl class="kv">' + NS.specRows(plan) + '</dl>';
+
+    document.getElementById('sum-plan').textContent = plan.name;
+    document.getElementById('sum-location').textContent = plan.location || '—';
+    document.getElementById('sum-price').textContent = NS.money(plan.price, data.settings.currency) + ' / mo';
+    document.getElementById('plan-cta').href = 'checkout.html?plan=' + encodeURIComponent(plan.slug);
+    document.getElementById('plan-cta').textContent = 'Order ' + plan.name;
+
+    var extra = (plan.features || []).map(function (f) {
+      return '<div class="spec"><dt>' + NS.esc(f) + '</dt><dd>Included</dd></div>';
+    }).join('');
+    document.getElementById('plan-specs').innerHTML = NS.specRows(plan) + extra;
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>

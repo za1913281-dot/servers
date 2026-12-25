@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08090c">
+<title>Order confirmed — Nullstack</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+<header id="site-header"></header>
+
+<main>
+  <section class="hero" style="padding:56px 0 40px">
+    <div class="wrap">
+      <div class="receipt" id="receipt" data-page-error>
+        <p class="eyebrow">ORDER</p>
+        <h1 style="font-size:clamp(28px,4vw,40px);margin-top:14px">Order received</h1>
+        <p class="lede mt-8">Your configuration is recorded. Keep the reference code below; quote it in any message about this order.</p>
+
+        <div class="code-box">
+          <div>
+            <div class="small faint mono">REFERENCE</div>
+            <div class="code" id="order-code">—</div>
+          </div>
+          <div class="mono small dim" id="order-status">—</div>
+        </div>
+
+        <div class="panel">
+          <dl class="kv" id="order-details"></dl>
+        </div>
+
+        <div class="panel">
+          <h3>What happens next</h3>
+          <p>We check the configuration and send an invoice to the email on the order. Virtual nodes are provisioned after the invoice clears; dedicated nodes are handed over within one business day.</p>
+        </div>
+
+        <div class="hero-actions mt-24">
+          <a class="btn btn-ghost" href="index.html#plans">Back to plans</a>
+          <a class="btn btn-primary" href="contact.html">Ask about this order</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="site-footer"></footer>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+(function () {
+  var code = (new URLSearchParams(location.search).get('code') || '').trim();
+  var labels = { new: 'Received', contacted: 'Contacted', paid: 'Paid', provisioning: 'Provisioning', active: 'Active', cancelled: 'Cancelled' };
+
+  NS.boot({ activePage: '', title: 'Order' }).then(function (data) {
+    var s = data.settings;
+    if (!code) {
+      document.getElementById('receipt').innerHTML =
+        '<h1 style="font-size:32px">No order reference</h1><p class="lede mt-16">Open the link from your confirmation, or contact us and we will look it up.</p>' +
+        '<a class="btn btn-ghost mt-24" href="index.html">Back to the site</a>';
+      return;
+    }
+    return NS.rpc('get_order', { p_code: code }).then(function (order) {
+      if (!order) {
+        document.getElementById('receipt').innerHTML =
+          '<h1 style="font-size:32px">Order not found</h1><p class="lede mt-16">Check the reference code, or contact us and we will look it up.</p>' +
+          '<a class="btn btn-ghost mt-24" href="contact.html">Contact us</a>';
+        return;
+      }
+      document.getElementById('order-code').textContent = order.code;
+      document.getElementById('order-status').textContent = (labels[order.status] || order.status || '').toUpperCase();
+      document.title = 'Order ' + order.code + ' — ' + (s.brand || 'Nullstack');
+
+      var created = order.created_at ? new Date(order.created_at) : null;
+      var rows = [
+        ['Plan', order.plan_name],
+        ['Billing', NS.billingLabel(order.billing) + ' · ' + order.months + (order.months === 1 ? ' month' : ' months')],
+        ['Unit price', NS.money(order.unit_price, order.currency) + ' / mo'],
+        ['Total', NS.money(order.total, order.currency)],
+        ['Name', order.customer_name]
+      ];
+      if (created && !isNaN(created)) {
+        rows.push(['Placed', created.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })]);
+      }
+      document.getElementById('order-details').innerHTML = rows.map(function (r) {
+        return '<dt>' + NS.esc(r[0]) + '</dt><dd>' + NS.esc(r[1]) + '</dd>';
+      }).join('');
+    });
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>

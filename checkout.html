@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08090c">
+<title>Checkout — Nullstack</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+<header id="site-header"></header>
+
+<main>
+  <section class="hero" style="padding:48px 0 40px">
+    <div class="wrap">
+      <p class="eyebrow"><a href="index.html#plans" class="dim">← All plans</a></p>
+      <h1 style="font-size:clamp(28px,4vw,40px);margin-top:14px">Checkout</h1>
+      <p class="lede mt-8">Confirm the configuration and tell us where to send the invoice.</p>
+
+      <div class="checkout-grid mt-24">
+        <div>
+          <form id="order-form" novalidate data-page-error>
+            <div class="card">
+              <div class="card-head"><h3>Configuration</h3></div>
+              <div class="field">
+                <label for="plan">Plan</label>
+                <select id="plan" name="plan"></select>
+              </div>
+              <div class="field">
+                <label for="billing">Billing period</label>
+                <select id="billing" name="billing">
+                  <option value="monthly">Monthly</option>
+                  <option value="quarterly">Quarterly</option>
+                  <option value="annual">Annual</option>
+                </select>
+                <span class="hint" id="billing-hint"></span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><h3>Contact details</h3></div>
+              <div class="field">
+                <label for="name">Full name</label>
+                <input id="name" name="name" type="text" autocomplete="name" required>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="email">Email</label>
+                  <input id="email" name="email" type="email" autocomplete="email" required>
+                </div>
+                <div class="field">
+                  <label for="phone">Phone / WhatsApp</label>
+                  <input id="phone" name="phone" type="tel" autocomplete="tel" required>
+                </div>
+              </div>
+              <div class="field">
+                <label for="company">Company (optional)</label>
+                <input id="company" name="company" type="text" autocomplete="organization">
+              </div>
+              <div class="field">
+                <label for="notes">Anything we should know (optional)</label>
+                <textarea id="notes" name="notes" rows="3" placeholder="Operating system, region preference, migration questions"></textarea>
+              </div>
+            </div>
+
+            <p class="error hide" id="form-error"></p>
+
+            <button class="btn btn-primary btn-block" id="submit-btn" type="submit">Place order</button>
+            <p class="small faint mt-16">No card is taken on this page. The order is recorded with a reference code and our team confirms it by email with an invoice.</p>
+          </form>
+        </div>
+
+        <div>
+          <div class="summary">
+            <h3 class="mt-8" style="margin-bottom:14px">Order summary</h3>
+            <div class="row"><span class="dim">Plan</span><span id="sum-plan">—</span></div>
+            <div class="row"><span class="dim">Unit price</span><span id="sum-unit">—</span></div>
+            <div class="row"><span class="dim">Period</span><span id="sum-period">1 month</span></div>
+            <div class="row" id="sum-discount-row" style="display:none"><span class="dim">Discount</span><span id="sum-discount">—</span></div>
+            <div class="total"><span class="dim">Total</span><span class="amt" id="sum-total">—</span></div>
+            <p class="small faint mt-16" id="sum-note"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="site-footer"></footer>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var wanted = params.get('plan') || '';
+  var state = { settings: null, plans: [], plan: null };
+
+  var planSel = document.getElementById('plan');
+  var billingSel = document.getElementById('billing');
+  var errEl = document.getElementById('form-error');
+  var btn = document.getElementById('submit-btn');
+
+  NS.boot({ activePage: 'plans', title: 'Checkout' }).then(function (data) {
+    state.settings = data.settings;
+    state.plans = data.plans;
+
+    planSel.innerHTML = data.plans.map(function (p) {
+      return '<option value="' + NS.esc(p.slug) + '">' + NS.esc(p.name) + ' — ' + NS.money(p.price, data.settings.currency) + ' / mo</option>';
+    }).join('');
+
+    state.plan = data.plans.filter(function (p) { return p.slug === wanted; })[0] || data.plans[0];
+    if (state.plan) planSel.value = state.plan.slug;
+    render();
+  }).catch(function () {});
+
+  function render() {
+    if (!state.plan || !state.settings) return;
+    var q = NS.quote(state.plan, billingSel.value, state.settings);
+    var cur = state.settings.currency;
+    document.getElementById('sum-plan').textContent = state.plan.name;
+    document.getElementById('sum-unit').textContent = NS.money(state.plan.price, cur) + ' / mo';
+    document.getElementById('sum-period').textContent = q.months + (q.months === 1 ? ' month' : ' months');
+    document.getElementById('sum-total').textContent = NS.money(q.total, cur);
+
+    var discRow = document.getElementById('sum-discount-row');
+    if (q.discount > 0) {
+      discRow.style.display = 'flex';
+      document.getElementById('sum-discount').textContent = '−' + q.discount + '%';
+    } else {
+      discRow.style.display = 'none';
+    }
+
+    var hint = document.getElementById('billing-hint');
+    hint.textContent = q.months > 1
+      ? 'Billed once for ' + q.months + ' months at ' + NS.money(q.total, cur) + '.'
+      : 'Billed every month.';
+
+    document.getElementById('sum-note').textContent = 'Prices are in ' + (cur || 'USD') + '. Taxes and any extra IP ranges are quoted on the invoice.';
+  }
+
+  planSel.addEventListener('change', function () {
+    state.plan = state.plans.filter(function (p) { return p.slug === planSel.value; })[0] || state.plan;
+    render();
+  });
+  billingSel.addEventListener('change', render);
+
+  function fail(msg) {
+    errEl.textContent = msg;
+    errEl.classList.remove('hide');
+  }
+
+  document.getElementById('order-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    errEl.classList.add('hide');
+    if (!state.plan) return fail('Choose a plan first.');
+
+    var payload = {
+      p_slug: state.plan.slug,
+      p_name: document.getElementById('name').value.trim(),
+      p_email: document.getElementById('email').value.trim(),
+      p_phone: document.getElementById('phone').value.trim(),
+      p_billing: billingSel.value,
+      p_company: document.getElementById('company').value.trim(),
+      p_notes: document.getElementById('notes').value.trim()
+    };
+
+    if (payload.p_name.length < 2) return fail('Enter your name.');
+    if (!/^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$/.test(payload.p_email)) return fail('Enter a valid email address.');
+    if (payload.p_phone.replace(/\D/g, '').length < 7) return fail('Enter a valid phone number.');
+
+    btn.disabled = true;
+    btn.textContent = 'Placing order…';
+
+    NS.rpc('create_order', payload).then(function (res) {
+      if (!res || !res.ok) throw new Error((res && res.error) || 'Could not place the order.');
+      location.href = 'order.html?code=' + encodeURIComponent(res.code);
+    }).catch(function (err) {
+      btn.disabled = false;
+      btn.textContent = 'Place order';
+      fail(err.message || 'Could not place the order. Try again.');
+    });
+  });
+})();
+</script>
+</body>
+</html>

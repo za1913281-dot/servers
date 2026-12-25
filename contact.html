@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08090c">
+<title>Contact — Nullstack</title>
+<meta name="description" content="Talk to the team about a configuration, a migration or a custom node.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+<header id="site-header"></header>
+
+<main>
+  <section class="hero" style="padding:64px 0 32px">
+    <div class="wrap">
+      <p class="eyebrow">CONTACT</p>
+      <h1 style="margin-top:16px">Talk to the people who run the nodes</h1>
+      <p class="lede mt-16">Tell us the workload and we will tell you which configuration fits. Custom core counts, storage arrays and IP ranges are quoted per request.</p>
+    </div>
+  </section>
+
+  <section class="block" style="border-top:none;padding-top:8px">
+    <div class="wrap">
+      <div class="split">
+        <div>
+          <div class="panel" data-page-error>
+            <h3>Direct</h3>
+            <dl class="kv mt-16" id="contact-details"></dl>
+          </div>
+          <div class="panel">
+            <h3>Hours</h3>
+            <p id="contact-hours"></p>
+          </div>
+        </div>
+
+        <div>
+          <div class="panel">
+            <h3>Send a message</h3>
+            <p class="mt-8">This opens your mail app with the message ready to send.</p>
+            <form id="contact-form" class="mt-16">
+              <div class="field">
+                <label for="c-name">Name</label>
+                <input id="c-name" type="text" autocomplete="name" required>
+              </div>
+              <div class="field">
+                <label for="c-email">Email</label>
+                <input id="c-email" type="email" autocomplete="email" required>
+              </div>
+              <div class="field">
+                <label for="c-message">What do you need?</label>
+                <textarea id="c-message" rows="4" required placeholder="Workload, expected traffic, region, timeline"></textarea>
+              </div>
+              <button class="btn btn-primary btn-block" type="submit">Open in mail app</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="site-footer"></footer>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+(function () {
+  var settings = null;
+
+  NS.boot({ activePage: 'contact', title: 'Contact' }).then(function (data) {
+    settings = data.settings;
+    var c = settings.contact || {};
+    var rows = [];
+    if (c.email) rows.push(['Email', '<a href="mailto:' + NS.esc(c.email) + '">' + NS.esc(c.email) + '</a>']);
+    if (c.phone) rows.push(['Phone', '<a href="tel:' + NS.esc(String(c.phone).replace(/\s/g, '')) + '">' + NS.esc(c.phone) + '</a>']);
+    if (c.whatsapp) rows.push(['WhatsApp', '<a href="https://wa.me/' + NS.esc(String(c.whatsapp).replace(/\D/g, '')) + '" rel="noopener">Message us</a>']);
+    document.getElementById('contact-details').innerHTML = rows.map(function (r) {
+      return '<dt>' + NS.esc(r[0]) + '</dt><dd>' + r[1] + '</dd>';
+    }).join('') || '<dt>—</dt><dd>—</dd>';
+    document.getElementById('contact-hours').textContent = c.hours || '';
+  }).catch(function () {});
+
+  document.getElementById('contact-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var brand = (settings && settings.brand) || 'Nullstack';
+    var to = (settings && settings.contact && settings.contact.email) || '';
+    var name = document.getElementById('c-name').value.trim();
+    var email = document.getElementById('c-email').value.trim();
+    var message = document.getElementById('c-message').value.trim();
+    var subject = 'Enquiry — ' + brand;
+    var body = message + '\n\n— ' + name + '\n' + email;
+    location.href = 'mailto:' + encodeURIComponent(to) + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  });
+})();
+</script>
+</body>
+</html>

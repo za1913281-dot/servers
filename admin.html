@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#08090c">
+<title>Admin — Nullstack</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="admin-body">
+
+<!-- login -->
+<div id="login-view" class="admin-shell">
+  <div class="login-card card">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span id="login-brand">Nullstack</span></div>
+    <h3>Admin access</h3>
+    <p class="small dim mt-8">Enter the access code to manage orders, plans and site content.</p>
+    <form id="login-form" class="mt-16">
+      <div class="field">
+        <label for="code">Access code</label>
+        <input id="code" type="password" autocomplete="current-password" spellcheck="false" required>
+      </div>
+      <p class="error hide" id="login-error"></p>
+      <button class="btn btn-primary btn-block" type="submit" id="login-btn">Unlock</button>
+    </form>
+    <p class="small faint mt-16"><a href="index.html">← Back to the site</a></p>
+  </div>
+</div>
+
+<!-- panel -->
+<div id="panel-view" class="admin-shell hide">
+  <div class="admin-top">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span id="panel-brand">Nullstack</span></div>
+    <span class="pill" id="orders-pill">0 orders</span>
+    <div class="spacer"></div>
+    <a class="btn btn-ghost" href="index.html" target="_blank" rel="noopener">View site</a>
+    <button class="btn btn-ghost" id="signout-btn" type="button">Sign out</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="orders" type="button">Orders</button>
+    <button class="tab" data-tab="plans" type="button">Plans &amp; prices</button>
+    <button class="tab" data-tab="content" type="button">Site content</button>
+    <button class="tab" data-tab="appearance" type="button">Appearance</button>
+    <button class="tab" data-tab="security" type="button">Security</button>
+  </div>
+
+  <!-- orders -->
+  <section class="pane" id="pane-orders">
+    <div class="card">
+      <div class="card-head">
+        <h3>Orders</h3>
+        <div class="row-between" style="gap:8px">
+          <select id="order-filter" style="background:var(--bg);border:1px solid var(--line-strong);color:var(--text);border-radius:6px;padding:7px 9px;font:inherit;font-size:13px">
+            <option value="all">All statuses</option>
+            <option value="new">Received</option>
+            <option value="contacted">Contacted</option>
+            <option value="paid">Paid</option>
+            <option value="provisioning">Provisioning</option>
+            <option value="active">Active</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+          <button class="btn btn-ghost" id="refresh-btn" type="button">Refresh</button>
+        </div>
+      </div>
+      <div id="orders-list"><p class="small faint">Loading…</p></div>
+    </div>
+  </section>
+
+  <!-- plans -->
+  <section class="pane hide" id="pane-plans">
+    <div class="card">
+      <div class="notice">
+        <strong>Placeholder specifications.</strong> The CPU, memory, storage, bandwidth, location and support values below are samples written for the demo. Confirm every one of them with your real provider before you sell a plan, and change anything that does not match the hardware you actually resell.
+      </div>
+    </div>
+    <div id="plans-list"></div>
+    <div class="card">
+      <div class="card-head"><h3>Add a plan</h3><button class="btn btn-primary" id="add-plan-btn" type="button">Add plan</button></div>
+      <p class="small dim">A new plan is created from the first plan's shape and then saved with its own values. Ten plans are listed on the site by default.</p>
+    </div>
+  </section>
+
+  <!-- content -->
+  <section class="pane hide" id="pane-content">
+    <div class="card">
+      <div class="card-head"><h3>Brand</h3></div>
+      <div class="grid-2">
+        <div class="field"><label>Site name</label><input data-path="brand" type="text"></div>
+        <div class="field"><label>Tagline (footer)</label><input data-path="tagline" type="text"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h3>Home — hero</h3></div>
+      <div class="field"><label>Eyebrow</label><input data-path="hero.eyebrow" type="text"></div>
+      <div class="field"><label>Headline</label><input data-path="hero.title" type="text"></div>
+      <div class="field"><label>Sub-headline</label><textarea data-path="hero.sub" rows="3"></textarea></div>
+      <div class="grid-2">
+        <div class="field"><label>Primary button</label><input data-path="hero.ctaPrimary" type="text"></div>
+        <div class="field"><label>Secondary button</label><input data-path="hero.ctaSecondary" type="text"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h3>Section headings</h3></div>
+      <div class="grid-2">
+        <div class="field"><label>Plans heading</label><input data-path="sections.plansTitle" type="text"></div>
+        <div class="field"><label>Plans note</label><input data-path="sections.plansSub" type="text"></div>
+        <div class="field"><label>Platform heading</label><input data-path="sections.featuresTitle" type="text"></div>
+        <div class="field"><label>Platform note</label><input data-path="sections.featuresSub" type="text"></div>
+        <div class="field"><label>About heading</label><input data-path="sections.aboutTitle" type="text"></div>
+        <div class="field"><label>About note</label><input data-path="sections.aboutSub" type="text"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h3>Platform features</h3><button class="btn btn-ghost" id="add-feature-btn" type="button">Add feature</button></div>
+      <div id="features-editor"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h3>Infrastructure page</h3></div>
+      <div class="field"><label>Intro</label><textarea data-path="infrastructure.intro" rows="3"></textarea></div>
+      <div class="grid-2">
+        <div class="field"><label>Network</label><textarea data-path="infrastructure.network" rows="3"></textarea></div>
+        <div class="field"><label>Hardware</label><textarea data-path="infrastructure.hardware" rows="3"></textarea></div>
+        <div class="field"><label>Provisioning</label><textarea data-path="infrastructure.provisioning" rows="3"></textarea></div>
+        <div class="field"><label>Support</label><textarea data-path="infrastructure.support" rows="3"></textarea></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h3>Contact details</h3></div>
+      <div class="grid-2">
+        <div class="field"><label>Email</label><input data-path="contact.email" type="text"></div>
+        <div class="field"><label>Phone</label><input data-path="contact.phone" type="text"></div>
+        <div class="field"><label>WhatsApp (digits only)</label><input data-path="contact.whatsapp" type="text"></div>
+        <div class="field"><label>Hours</label><input data-path="contact.hours" type="text"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h3>Billing &amp; footer</h3></div>
+      <div class="grid-2">
+        <div class="field"><label>Currency label</label><input data-path="currency" type="text"></div>
+        <div class="field"><label>Quarterly months</label><input data-path="billing.quarterlyMonths" type="number" min="1" step="1"></div>
+        <div class="field"><label>Annual months</label><input data-path="billing.annualMonths" type="number" min="1" step="1"></div>
+        <div class="field"><label>Quarterly discount %</label><input data-path="billing.quarterlyDiscount" type="number" min="0" max="90" step="1"></div>
+        <div class="field"><label>Annual discount %</label><input data-path="billing.annualDiscount" type="number" min="0" max="90" step="1"></div>
+      </div>
+      <div class="field"><label>Footer note</label><textarea data-path="footer.note" rows="2"></textarea></div>
+    </div>
+
+    <button class="btn btn-primary" id="save-content-btn" type="button">Save content</button>
+  </section>
+
+  <!-- appearance -->
+  <section class="pane hide" id="pane-appearance">
+    <div class="card">
+      <div class="card-head"><h3>Colours</h3></div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Accent</label>
+          <div class="swatch">
+            <input id="accent-color" data-path="theme.accent" type="color">
+            <input id="accent-text" type="text" spellcheck="false">
+          </div>
+          <span class="hint">Buttons, links, highlights.</span>
+        </div>
+        <div class="field">
+          <label>Background</label>
+          <div class="swatch">
+            <input id="bg-color" data-path="theme.bg" type="color">
+            <input id="bg-text" type="text" spellcheck="false">
+          </div>
+          <span class="hint">Keep it dark for the intended look.</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Corner radius (px)</label>
+        <input id="radius-input" data-path="theme.radius" type="number" min="0" max="24" step="1">
+      </div>
+      <p class="small faint">Changes preview on this page immediately. Save to publish them on the site.</p>
+    </div>
+    <button class="btn btn-primary" id="save-appearance-btn" type="button">Save appearance</button>
+  </section>
+
+  <!-- security -->
+  <section class="pane hide" id="pane-security">
+    <div class="card">
+      <div class="card-head"><h3>Change the access code</h3></div>
+      <p class="small dim">Only a hash of the code is stored. Nobody, including this panel, can read the current code back.</p>
+      <form id="code-form" class="mt-16">
+        <div class="field"><label>Current code</label><input id="cur-code" type="password" autocomplete="current-password" required></div>
+        <div class="field"><label>New code</label><input id="new-code" type="password" autocomplete="new-password" required></div>
+        <div class="field"><label>Repeat new code</label><input id="new-code2" type="password" autocomplete="new-password" required></div>
+        <p class="error hide" id="code-error"></p>
+        <button class="btn btn-primary" type="submit">Update code</button>
+      </form>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/site.js"></script>
+<script src="assets/js/admin.js"></script>
+</body>
+</html>
