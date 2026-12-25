@@ -19,8 +19,7 @@
       eyebrow: 'VIRTUAL PRIVATE SERVERS',
       title: 'Infrastructure that stays out of your way.',
       sub: 'Ten configurations, NVMe storage, a dedicated IPv4 and full root access on every plan.',
-      ctaPrimary: 'View plans',
-      ctaSecondary: 'Talk to an engineer'
+      ctaPrimary: 'View plans'
     },
     sections: {},
     theme: {},
@@ -41,7 +40,16 @@
       },
       body: JSON.stringify(args || {})
     }).then(function (res) {
-      if (!res.ok) throw new Error('Request failed (' + res.status + ')');
+      if (!res.ok) {
+        return res.text().then(function (body) {
+          var message = '';
+          try {
+            var parsed = JSON.parse(body);
+            message = parsed.message || parsed.hint || parsed.error || parsed.details || '';
+          } catch (e) { message = ''; }
+          throw new Error(message || ('Request failed (' + res.status + ')'));
+        });
+      }
       return res.json();
     });
   }
@@ -173,13 +181,8 @@
     var host = document.getElementById('site-footer');
     if (!host) return;
     var brand = settings.brand || FALLBACK.brand;
-    var c = settings.contact || {};
     var note = (settings.footer && settings.footer.note) || '';
     var year = new Date().getFullYear();
-    var contactBits = [];
-    if (c.email) contactBits.push('<a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>');
-    if (c.phone) contactBits.push('<a href="tel:' + esc(String(c.phone).replace(/\s/g, '')) + '">' + esc(c.phone) + '</a>');
-    if (c.whatsapp) contactBits.push('<a href="https://wa.me/' + esc(String(c.whatsapp).replace(/\D/g, '')) + '" rel="noopener">WhatsApp</a>');
 
     host.className = 'site-footer';
     host.innerHTML =
@@ -194,7 +197,10 @@
             '<a href="infrastructure.html">Infrastructure</a>' +
             '<a href="contact.html">Contact</a>' +
           '</div>' +
-          '<div><h4>Talk to us</h4>' + (contactBits.join('') || '<p class="dim small">—</p>') + '</div>' +
+          '<div><h4>Customer service</h4>' +
+            '<a href="contact.html">Send a message</a>' +
+            '<a href="order.html">Track an order</a>' +
+          '</div>' +
         '</div>' +
         '<div class="footer-bottom"><span>© ' + year + ' ' + esc(brand) + '</span><span>' + esc(settings.tagline || '') + '</span></div>' +
       '</div>';
