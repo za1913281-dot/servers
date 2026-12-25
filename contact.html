@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#08090c">
-<title>Contact — Nullstack</title>
-<meta name="description" content="Talk to the team about a configuration, a migration or a custom node.">
+<title>Customer service — Nullstack</title>
+<meta name="description" content="Send a message to Nullstack customer service about a configuration, an order or a migration.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/css/styles.css">
 </head>
@@ -16,9 +16,9 @@
 <main>
   <section class="hero" style="padding:64px 0 32px">
     <div class="wrap">
-      <p class="eyebrow">CONTACT</p>
-      <h1 style="margin-top:16px">Talk to the people who run the nodes</h1>
-      <p class="lede mt-16">Tell us the workload and we will tell you which configuration fits. Custom core counts, storage arrays and IP ranges are quoted per request.</p>
+      <p class="eyebrow">CUSTOMER SERVICE</p>
+      <h1 style="margin-top:16px">How can we help?</h1>
+      <p class="lede mt-16">Send a message and customer service answers by email. Custom core counts, storage arrays and IP ranges are quoted per request.</p>
     </div>
   </section>
 
@@ -27,8 +27,8 @@
       <div class="split">
         <div>
           <div class="panel" data-page-error>
-            <h3>Direct</h3>
-            <dl class="kv mt-16" id="contact-details"></dl>
+            <h3>Customer service</h3>
+            <p class="mt-8">Questions about a configuration, an order in progress, an invoice or a migration: write to us here. We reply to the email address you enter.</p>
           </div>
           <div class="panel">
             <h3>Hours</h3>
@@ -39,7 +39,7 @@
         <div>
           <div class="panel">
             <h3>Send a message</h3>
-            <p class="mt-8">This opens your mail app with the message ready to send.</p>
+            <p class="mt-8">Name, email and what you need. Customer service replies by email.</p>
             <form id="contact-form" class="mt-16">
               <div class="field">
                 <label for="c-name">Name</label>
@@ -50,10 +50,11 @@
                 <input id="c-email" type="email" autocomplete="email" required>
               </div>
               <div class="field">
-                <label for="c-message">What do you need?</label>
+                <label for="c-message">Message</label>
                 <textarea id="c-message" rows="4" required placeholder="Workload, expected traffic, region, timeline"></textarea>
               </div>
-              <button class="btn btn-primary btn-block" type="submit">Open in mail app</button>
+              <button class="btn btn-primary btn-block" type="submit" id="contact-submit">Send message</button>
+              <p class="small mt-16 hide" id="contact-status" role="status"></p>
             </form>
           </div>
         </div>
@@ -68,31 +69,44 @@
 <script src="assets/js/site.js"></script>
 <script>
 (function () {
-  var settings = null;
-
-  NS.boot({ activePage: 'contact', title: 'Contact' }).then(function (data) {
-    settings = data.settings;
-    var c = settings.contact || {};
-    var rows = [];
-    if (c.email) rows.push(['Email', '<a href="mailto:' + NS.esc(c.email) + '">' + NS.esc(c.email) + '</a>']);
-    if (c.phone) rows.push(['Phone', '<a href="tel:' + NS.esc(String(c.phone).replace(/\s/g, '')) + '">' + NS.esc(c.phone) + '</a>']);
-    if (c.whatsapp) rows.push(['WhatsApp', '<a href="https://wa.me/' + NS.esc(String(c.whatsapp).replace(/\D/g, '')) + '" rel="noopener">Message us</a>']);
-    document.getElementById('contact-details').innerHTML = rows.map(function (r) {
-      return '<dt>' + NS.esc(r[0]) + '</dt><dd>' + r[1] + '</dd>';
-    }).join('') || '<dt>—</dt><dd>—</dd>';
+  NS.boot({ activePage: 'contact', title: 'Customer service' }).then(function (data) {
+    var c = data.settings.contact || {};
     document.getElementById('contact-hours').textContent = c.hours || '';
   }).catch(function () {});
 
-  document.getElementById('contact-form').addEventListener('submit', function (e) {
+  var form = document.getElementById('contact-form');
+  var statusEl = document.getElementById('contact-status');
+  var submitBtn = document.getElementById('contact-submit');
+
+  function showStatus(text, ok) {
+    statusEl.textContent = text;
+    statusEl.classList.remove('hide');
+    statusEl.classList.remove('error');
+    statusEl.classList.remove('notice');
+    statusEl.classList.add(ok ? 'notice' : 'error');
+  }
+
+  form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var brand = (settings && settings.brand) || 'Nullstack';
-    var to = (settings && settings.contact && settings.contact.email) || '';
     var name = document.getElementById('c-name').value.trim();
     var email = document.getElementById('c-email').value.trim();
     var message = document.getElementById('c-message').value.trim();
-    var subject = 'Enquiry — ' + brand;
-    var body = message + '\n\n— ' + name + '\n' + email;
-    location.href = 'mailto:' + encodeURIComponent(to) + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    if (!name || !email || !message) {
+      showStatus('Fill in your name, your email and a message.', false);
+      return;
+    }
+    statusEl.classList.add('hide');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Sending…';
+    NS.rpc('submit_customer_message', { p_name: name, p_email: email, p_message: message }).then(function () {
+      form.reset();
+      showStatus('Thank you. Your message reached customer service and we reply by email.', true);
+    }).catch(function (err) {
+      showStatus((err && err.message) || 'Your message could not be sent. Try again in a moment.', false);
+    }).then(function () {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Send message';
+    });
   });
 })();
 </script>
